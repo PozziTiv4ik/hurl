@@ -64,6 +64,20 @@ jobs:
       if: success() || failure()
       run: bin/check/ad_hoc.sh
 
+    - name: Check crate package
+      if: success() || failure()
+      run: |
+        package_files=$(cargo package --locked --package hurl --allow-dirty --list)
+        if ! grep --fixed-strings --line-regexp --quiet "logo.ico" <<< "${package_files}"; then
+          echo "logo.ico is missing from the hurl crate package"
+          exit 1
+        fi
+
+        if ! cmp --silent bin/windows/logo.ico packages/hurl/logo.ico; then
+          echo "The packaged hurl icon differs from bin/windows/logo.ico"
+          exit 1
+        fi
+
     - name: Gitleaks
       if: success() || failure()
       run: |
